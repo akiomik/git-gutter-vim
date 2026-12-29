@@ -1,30 +1,16 @@
-" get sign ctrembg color
-function! s:get_sign_ctermbg()
-    redir => sign_col
-        silent hi SignColumn
-    redir END
-
-    "may return values like 'ctermbg=8' or 'ctermbg=256'
-    let ctermbg = matchlist(sign_col, 'ctermbg=\(\d\+\)')[1]
-    return ctermbg
-endfunction
-
-
-" get sign guibg color
-function! s:get_sign_guibg()
-    redir => sign_col
-        silent hi SignColumn
-    redir END
-
-    let guibg = matchlist(sign_col, 'guibg=\([^[:space:]]\+\)')[1]
-    return guibg
+" get a background color of SignColumn ('NONE' when it is not set)
+" mode: 'cterm' or 'gui'
+function! s:get_sign_bg(mode)
+    let bg = synIDattr(synIDtrans(hlID('SignColumn')), 'bg', a:mode)
+    " old Vim returns -1 for an unset cterm color
+    return (bg == '' || bg == '-1') ? 'NONE' : bg
 endfunction
 
 
 " initialization
 function! s:init()
-    let ctermbg = s:get_sign_ctermbg()
-    let guibg = s:get_sign_guibg()
+    let ctermbg = s:get_sign_bg('cterm')
+    let guibg = string(s:get_sign_bg('gui')) " quoted, as a color name can have spaces
 
     exec 'hi gitGutterChange ctermfg=darkyellow guifg=#ffcc00 ctermbg=' . ctermbg . ' guibg=' . guibg . ' cterm=bold gui=bold'
     exec 'hi gitGutterAdd    ctermfg=darkgreen  guifg=#00ee00 ctermbg=' . ctermbg . ' guibg=' . guibg . ' cterm=bold gui=bold'
