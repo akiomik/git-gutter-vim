@@ -16,7 +16,7 @@ function! s:get_sign_guibg()
         silent hi SignColumn
     redir END
 
-    let guibg = matchlist(sign_col, 'guibg=\([^ ]\+\)')[1]
+    let guibg = matchlist(sign_col, 'guibg=\(\S\+\)')[1]
     return guibg
 endfunction
 
