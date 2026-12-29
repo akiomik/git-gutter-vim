@@ -25,6 +25,11 @@ NeoBundle 'akiomik/git-gutter-vim'
   ```
 
 
+## Test
+
+Run `vim -es -Nu NONE -S test/run.vim`.
+
+
 ## License
 
   The MIT License. See `LICENSE`.
