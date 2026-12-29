@@ -74,14 +74,8 @@ endfunction
 
 " check for a git repository
 function! s:is_git_repos()
-    let path = shellescape(expand("%:r"))
-    let ret = system('git status ' . path . ' 2> /dev/null; echo $?')
-
-    if ret
-        return 0
-    endif
-
-    return 1
+    call system('cd ' . shellescape(expand("%:p:h")) . ' && git rev-parse --git-dir')
+    return v:shell_error == 0
 endfunction
 
 
@@ -104,11 +98,9 @@ endfunction
 " current: current file path
 function! s:get_diff(current)
     let current = shellescape(a:current)
-    let filename = expand("%:t")
+    let path = shellescape('HEAD:./' . expand("%:t"))
     let filedir = shellescape(expand("%:p:h"))
-    let prefix = system('cd ' . filedir . '; git rev-parse --show-prefix; cd -')[ :-2]
-    let path = shellescape(prefix . filename)
-    let diff = system('cd ' . filedir . '; git show HEAD:' . path . ' | diff - ' . current . '; cd -')
+    let diff = system('cd ' . filedir . ' && git show ' . path . ' | diff - ' . current)
     return split(diff, '\n')
 endfunction
 
